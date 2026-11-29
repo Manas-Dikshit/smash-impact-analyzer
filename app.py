@@ -242,7 +242,7 @@ with tab_setup:
                                                    max_elongation=max_stretch)
         tracker = TrackerParams(gate_base_frac=gate_pct / 100.0, max_gap=miss_gap)
         params = AnalysisParams(start_frame=s_frame, end_frame=e_frame, fps_override=fps_override or None,
-                                sensitivity=sens, roi=(int(rx), int(ry), int(rw), int(rh)) if use_roi else None,
+                                sensitivity=sens, roi=roi, detector_params=detector, tracker_params=tracker,
                                 use_pose=use_pose, pose_stride=pose_stride,
                                 player_height_m=(height_cm / 100.0) if height_cm else None)
         bar = st.progress(0.0, text="Starting…")
@@ -266,8 +266,8 @@ with tab_res:
         st.info("Run the analysis from the Setup tab.")
     else:
         sp, im = res.speed, res.impact
-        if res.calibration is not ss.calib and ss.calib.kind != res.calibration.kind:
-            pass
+        if res.calibration.describe() != ss.calib.describe():
+            st.warning("Calibration changed since the analysis - re-run to update the speeds.")
         c = st.columns(6)
         if sp.calibrated and sp.reliable:
             c[0].metric("Post-impact speed", f"{sp.post_speed_ms:.1f} m/s")
