@@ -45,7 +45,7 @@ detection is an estimate; pose angles are 2-D indicators; the index is not valid
 validation has been done; static camera assumed.
 
 ## Verification status
-All 27 automated tests pass. They cover synthetic-video detection and tracking (~0.2 px mean error),
+All 31 automated tests pass. They cover synthetic-video detection and tracking (~0.2 px mean error),
 exact impact-frame detection, manual impact/point overrides, speed/calibration/unit conversion and video
 metadata, missing/corrupted/unsupported videos and an invisible shuttle, CSV/JSON export, annotated MP4
 rendering and Plotly figure construction. The GitHub model download (6.8 MB) validates, and a failed
