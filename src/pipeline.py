@@ -33,6 +33,8 @@ class AnalysisParams:
     pose_stride: int = 1
     player_height_m: Optional[float] = None
     window_frames: Optional[int] = None
+    detector_params: Optional[DetectorParams] = None
+    tracker_params: Optional[TrackerParams] = None
 
 
 @dataclass
@@ -75,8 +77,9 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
     n = end - start + 1
 
     cb(0.02, "Detecting moving shuttlecock candidates…")
-    det = ShuttleDetector((info.width, info.height),
-                          DetectorParams.from_sensitivity(params.sensitivity, roi=params.roi))
+    detector = (params.detector_params or
+                DetectorParams.from_sensitivity(params.sensitivity, roi=params.roi))
+    det = ShuttleDetector((info.width, info.height), detector)
     cands = det.detect_sequence(iter_frames(video_path, start, end),
                                 progress=lambda k: cb(0.02 + 0.45 * k / n, "Detecting candidates…"))
     frames = list(range(start, end + 1))
@@ -93,6 +96,7 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
             if d is not None:
                 prev = ((d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2)
         pose_df = pose_features(poses, sorted(poses), info.fps)
+        pose_rate = float(pose_df["pose_detected"].mean())
         if stride > 1:          # fill skipped frames by linear interpolation of numeric columns
             full = pd.DataFrame({"frame": frames}).merge(pose_df, on="frame", how="left")
             num = full.columns.difference(["frame", "pose_detected"])
@@ -100,13 +104,14 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
             full["pose_detected"] = full["pose_detected"].fillna(False).astype(bool)
             full["time_s"] = full["frame"] / info.fps
             pose_df = full
-        if pose_df["pose_detected"].mean() < 0.3:
+        if pose_rate < 0.3:
             warnings.append("Player pose detected in fewer than 30 % of frames.")
     elif params.use_pose and pose_analyzer is None:
         warnings.append("Pose analysis skipped: pose model not available. Run `python download.py`.")
 
     cb(0.88, "Tracking shuttlecock…")
-    tp = TrackerParams(frame_width=info.width)
+    tp = (replace(params.tracker_params, frame_width=info.width) if params.tracker_params
+          else TrackerParams(frame_width=info.width))
     auto_pts = auto_track(cands, tp)
     res = AnalysisResult(info, params, frames, cands, auto_pts, poses, pose_df,
                          pd.DataFrame(), ImpactResult(None, None, 0, "none"), SpeedMetrics(),
@@ -132,7 +137,8 @@ def recompute(res: AnalysisResult, manual_points: Optional[dict] = None,
     if use_auto is not None: res.use_auto = use_auto
     if calibration is not None: res.calibration = calibration
     info, p = res.info, res.params
-    tp = TrackerParams(frame_width=info.width)
+    tp = (replace(p.tracker_params, frame_width=info.width) if p.tracker_params
+          else TrackerParams(frame_width=info.width))
 
     res.track_df = finalize_track(res.frames, info.fps, res.auto_points, tp, res.manual_points,
                                   res.rejected, res.use_auto)

@@ -19,6 +19,8 @@ from src import visualizer as viz                             # noqa: E402
 from src.court_calibration import Calibration, CalibrationError  # noqa: E402
 from src.pipeline import AnalysisParams, AnalysisResult, recompute, run_analysis  # noqa: E402
 from src.pose_analyzer import ModelMissingError, PoseAnalyzer, pose_model_ready  # noqa: E402
+from src.shuttle_detector import DetectorParams  # noqa: E402
+from src.shuttle_tracker import TrackerParams  # noqa: E402
 from src.video_processor import (VideoError, bgr_to_rgb, open_video_info, read_frame,  # noqa: E402
                                  save_upload)
 
@@ -100,6 +102,14 @@ with st.sidebar:
                                    help="Set this for slow-motion exports (e.g. 240 fps footage saved "
                                         "as 30 fps). A wrong value scales every speed.")
     sens = st.select_slider("Shuttle detection sensitivity", ["Low", "Medium", "High"], "Medium")
+    with st.expander("Advanced tracking (real footage)"):
+        min_blob = st.number_input("Min shuttle blob area (px)", 1, 200, 3,
+                                   help="Raise this if players or court lines become false candidates.")
+        max_stretch = st.slider("Max blob elongation", 2.0, 30.0, 12.0, 0.5,
+                                help="Lower this if long streaks are being tracked as the shuttle.")
+        gate_pct = st.slider("Association gate (% frame width)", 0.5, 12.0, 3.0, 0.5,
+                             help="Raise this if the shuttle is lost between frames.")
+        miss_gap = st.slider("Max missed frames in a track", 0, 10, 3, 1)
     use_pose = st.checkbox("Player pose analysis", True)
     pose_stride = st.select_slider("Pose every N frames", [1, 2, 3, 4], 1) if use_pose else 1
     height_cm = st.number_input("Player height (cm, for approx. jump height)", 0, 230, 0, 1)

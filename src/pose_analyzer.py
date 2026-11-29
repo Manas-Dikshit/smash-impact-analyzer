@@ -144,8 +144,11 @@ def pose_features(poses: Dict[int, Optional[PoseDetection]], frames: List[int], 
                     row["body_px"] = float(row["ankle_y"] - P("nose")[1])
         rows.append(row)
     df = pd.DataFrame(rows)
-    for c in ("l_wrist_x", "l_wrist_y", "r_wrist_x", "r_wrist_y", "hip_x", "hip_y", "ankle_y",
-              "shoulder_width_px", "body_px"):
+    numeric_cols = ["l_wrist_x", "l_wrist_y", "r_wrist_x", "r_wrist_y", "hip_x", "hip_y",
+                    "ankle_y", "shoulder_width_px", "body_px", "torso_lean_deg"]
+    numeric_cols += [f"{s}_{name}" for s in ("l", "r") for name in
+                     ("elbow_angle", "upper_arm_angle", "forearm_angle", "extension")]
+    for c in numeric_cols:
         if c not in df:
             df[c] = np.nan
     # light smoothing (3-tap median) to suppress single-frame keypoint jumps
