@@ -52,6 +52,11 @@ for k, v in dict(result=None, attempts=[], calib=Calibration.none(), calib_pts=[
 
 
 # --------------------------------------------------------------- helpers
+@st.cache_data(show_spinner=False)
+def video_bytes(path: str) -> bytes:
+    return Path(path).read_bytes()
+
+
 @st.cache_resource(show_spinner="Loading pose model from models/pose/ …")
 def load_pose():
     return PoseAnalyzer()          # local files only; raises ModelMissingError if absent
@@ -176,7 +181,7 @@ with tab_setup:
     left, right = st.columns([1, 1])
     with left:
         st.markdown("#### Original video")
-        st.video(path.read_bytes())
+        st.video(video_bytes(str(path)))
     with right:
         st.markdown("#### Analysis segment")
         step = round(1.0 / info.fps, 4)
