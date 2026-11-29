@@ -24,6 +24,9 @@ class _Tensor:
     def numpy(self):
         return self._value
 
+    def __len__(self):
+        return len(self._value)
+
 
 class _Boxes:
     def __init__(self, xyxy, conf):

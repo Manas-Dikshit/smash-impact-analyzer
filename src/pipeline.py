@@ -101,7 +101,7 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
             full = pd.DataFrame({"frame": frames}).merge(pose_df, on="frame", how="left")
             num = full.columns.difference(["frame", "pose_detected"])
             full[num] = full[num].interpolate(limit_area="inside")
-            full["pose_detected"] = full["pose_detected"].fillna(False).astype(bool)
+            full["pose_detected"] = full["pose_detected"].eq(True)
             full["time_s"] = full["frame"] / info.fps
             pose_df = full
         if pose_rate < 0.3:
