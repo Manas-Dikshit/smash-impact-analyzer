@@ -108,3 +108,13 @@ def test_calibration_scale_and_homography():
         Calibration.from_scale((0, 0), (1, 1), 1.0)
     with pytest.raises(CalibrationError):
         Calibration.from_homography([(0, 0), (1, 1), (2, 2), (3, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)])
+
+
+def test_custom_tuning_params_are_honoured(clip):
+    path, _ = clip
+    params = AnalysisParams(use_pose=False,
+                            detector_params=DetectorParams(min_area=10_000),
+                            tracker_params=TrackerParams(max_gap=0))
+    res = run_analysis(path, params)
+    assert res.auto_points == []
+    assert res.params.tracker_params.max_gap == 0

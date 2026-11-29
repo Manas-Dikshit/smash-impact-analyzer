@@ -44,5 +44,32 @@ the shuttle fast so low fps misses initial speed (windowed speed underestimates 
 detection is an estimate; pose angles are 2-D indicators; the index is not validated; no radar
 validation has been done; static camera assumed.
 
+## Verification status
+All 27 automated tests pass. They cover synthetic-video detection and tracking (~0.2 px mean error),
+exact impact-frame detection, manual impact/point overrides, speed/calibration/unit conversion and video
+metadata, missing/corrupted/unsupported videos and an invisible shuttle, CSV/JSON export, annotated MP4
+rendering and Plotly figure construction. The GitHub model download (6.8 MB) validates, and a failed
+download does not overwrite a valid model.
+
+Not yet verified:
+- YOLO pose inference was never run: installing PyTorch ran out of disk space. The loader, per-frame
+  detection and their pipeline integration are covered only by stubbed smoke tests; pose maths is tested
+  with synthetic keypoints. Test with real weights on your machine first.
+- The Streamlit UI was checked only at the landing page. Upload, calibration clicks, analysis,
+  corrections and compare/export have not been run end to end; small bugs in `app.py` are possible.
+- No real badminton footage was used. Moving players, lighting changes and camera shake will need tuning.
+- No radar or known-speed validation. Windowed speeds underestimate the true peak because drag slows
+  the shuttle quickly after impact.
+- The Hugging Face fallback download is untested (host was unreachable); the GitHub source works.
+- No SHA256 checks: Ultralytics publishes none, so downloads use size range + archive validity.
+- MediaPipe is future work, not implemented.
+- README screenshots, the court-line overlay in the calibration preview, and a Windows run are not done.
+
+## Tuning for real footage
+Use **Advanced tracking (real footage)** in the sidebar to raise the minimum blob area or lower the
+maximum elongation if players/court lines are detected, and to widen the association gate or allow more
+missed frames if the shuttle is lost. These map to `DetectorParams` in `src/shuttle_detector.py` and
+`TrackerParams` in `src/shuttle_tracker.py`; a tripod and a plain background still matter most.
+
 ## Future work
 MediaPipe alternative, trained shuttle detector, camera-motion compensation, radar validation, 3-D.
