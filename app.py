@@ -201,6 +201,13 @@ with tab_setup:
         base = read_frame(path, cframe_idx)
         if base is not None:
             canvas = bgr_to_rgb(base).copy()
+            if need == 4 and len(ss.calib_pts) == 4:
+                p = [(int(x), int(y)) for x, y in ss.calib_pts]
+                mid = lambda a, b: ((a[0] + b[0]) // 2, (a[1] + b[1]) // 2)
+                for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+                    cv2.line(canvas, p[a], p[b], (45, 212, 191), 2, cv2.LINE_AA)
+                cv2.line(canvas, mid(p[0], p[1]), mid(p[3], p[2]), (45, 212, 191), 2, cv2.LINE_AA)
+                cv2.line(canvas, mid(p[0], p[3]), mid(p[1], p[2]), (245, 158, 11), 2, cv2.LINE_AA)
             for i, (x, y) in enumerate(ss.calib_pts):
                 cv2.circle(canvas, (int(x), int(y)), max(6, info.width // 200), (255, 80, 80), -1)
                 cv2.putText(canvas, str(i + 1), (int(x) + 8, int(y) - 8), cv2.FONT_HERSHEY_SIMPLEX,
