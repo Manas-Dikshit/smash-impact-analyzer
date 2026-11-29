@@ -36,7 +36,8 @@ For slow-motion exports set "Real capture FPS" in the sidebar.
 
 ## Calibration
 "Known length": click 2 ends of a known distance. "Court corners": click near-left, near-right,
-far-right, far-left corners (doubles 6.10 x 13.40 m or singles 5.18 m width).
+far-right, far-left corners (doubles 6.10 x 13.40 m or singles 5.18 m width). Once all four are placed,
+the preview draws the boundary, centre and net lines.
 
 ## Limitations
 Single camera = 2-D; airborne shuttle is not on the calibration plane so m/s is approximate; drag slows
