@@ -37,3 +37,7 @@ def test_app_upload_analysis_corrections_and_compare(tmp_path):
     _button(at, "Save current analysis as an attempt").click().run()
     assert not at.exception
     assert at.dataframe
+
+    _button(at, "Save to outputs/").click().run()
+    assert not at.exception
+    assert any("Saved:" in str(s.value) for s in at.success)
