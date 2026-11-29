@@ -1,0 +1,14 @@
+# Python 3.11+ recommended (3.10-3.12 tested paths). Install inside a virtual environment.
+streamlit>=1.40
+plotly>=5.20
+opencv-python>=4.9
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+matplotlib>=3.8
+ultralytics>=8.3        # YOLOv8-Pose runtime (pulls in PyTorch). Weights come from download.py
+huggingface_hub>=0.24   # used by download.py (fallback source)
+requests>=2.31
+streamlit-image-coordinates>=0.1.9   # click-to-mark calibration points / shuttle corrections
+imageio-ffmpeg>=0.5     # bundled ffmpeg: browser-playable H.264 annotated video
+pytest>=8.0             # tests
