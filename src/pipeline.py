@@ -76,25 +76,31 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
     warnings = list(info.warnings)
     n = end - start + 1
 
-    cb(0.02, "Detecting moving shuttlecock candidates…")
+    cb(0.02, "Decoding video once for shuttle and pose…")
     detector = (params.detector_params or
                 DetectorParams.from_sensitivity(params.sensitivity, roi=params.roi))
     det = ShuttleDetector((info.width, info.height), detector)
-    cands = det.detect_sequence(iter_frames(video_path, start, end),
-                                progress=lambda k: cb(0.02 + 0.45 * k / n, "Detecting candidates…"))
     frames = list(range(start, end + 1))
-
     poses: Dict[int, Optional[PoseDetection]] = {}
     pose_df = None
-    if params.use_pose and pose_analyzer is not None:
-        prev = None
-        stride = max(1, params.pose_stride)
-        for k, (idx, frame) in enumerate(iter_frames(video_path, start, end, stride)):
-            cb(0.5 + 0.35 * k * stride / n, "Estimating player pose…")
-            d = pose_analyzer.detect(frame, prev)
-            poses[idx] = d
-            if d is not None:
-                prev = ((d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2)
+    do_pose = params.use_pose and pose_analyzer is not None
+    stride = max(1, params.pose_stride)
+    prev = None
+
+    def frames_with_pose():
+        nonlocal prev
+        for idx, frame in iter_frames(video_path, start, end):
+            if do_pose and (idx - start) % stride == 0:
+                d = pose_analyzer.detect(frame, prev)
+                poses[idx] = d
+                if d is not None:
+                    prev = ((d.box[0] + d.box[2]) / 2, (d.box[1] + d.box[3]) / 2)
+            yield idx, frame
+
+    cands = det.detect_sequence(frames_with_pose(),
+                                progress=lambda k: cb(0.02 + 0.8 * k / n, "Analysing frames…"))
+
+    if do_pose:
         pose_df = pose_features(poses, sorted(poses), info.fps)
         pose_rate = float(pose_df["pose_detected"].mean())
         if stride > 1:          # fill skipped frames by linear interpolation of numeric columns
@@ -106,7 +112,7 @@ def run_analysis(video_path: str, params: AnalysisParams, calibration: Optional[
             pose_df = full
         if pose_rate < 0.3:
             warnings.append("Player pose detected in fewer than 30 % of frames.")
-    elif params.use_pose and pose_analyzer is None:
+    elif params.use_pose:
         warnings.append("Pose analysis skipped: pose model not available. Run `python download.py`.")
 
     cb(0.88, "Tracking shuttlecock…")
