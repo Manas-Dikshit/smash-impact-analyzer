@@ -237,6 +237,10 @@ with tab_setup:
         pose, pose_err = (get_pose() if use_pose else (None, None))
         if use_pose and pose is None:
             st.warning(f"{pose_err}\n\nContinuing without pose analysis.")
+        roi = (int(rx), int(ry), int(rw), int(rh)) if use_roi else None
+        detector = DetectorParams.from_sensitivity(sens, roi=roi, min_area=min_blob,
+                                                   max_elongation=max_stretch)
+        tracker = TrackerParams(gate_base_frac=gate_pct / 100.0, max_gap=miss_gap)
         params = AnalysisParams(start_frame=s_frame, end_frame=e_frame, fps_override=fps_override or None,
                                 sensitivity=sens, roi=(int(rx), int(ry), int(rw), int(rh)) if use_roi else None,
                                 use_pose=use_pose, pose_stride=pose_stride,
