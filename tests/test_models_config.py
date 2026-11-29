@@ -1,4 +1,6 @@
 import zipfile
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -44,3 +46,28 @@ def test_failed_download_never_overwrites_valid_model(tmp_path, monkeypatch):
     assert not list((tmp_path / "tmp").glob("*.part"))
     # valid existing file is skipped without any network access
     assert download.process_model(spec, force=False, retries=1) == "skipped"
+
+
+def test_huggingface_fallback_moves_valid_file_and_cleans_temp(tmp_path, monkeypatch):
+    import sys
+    from dataclasses import replace
+
+    spec = replace(mc.MODELS["yolov8n_pose"], local_dir=tmp_path / "m",
+                   sources=(mc.ModelSource("huggingface", "org/repo", "yolov8n-pose.pt"),))
+    spec.local_dir.mkdir()
+    tmp_dir = tmp_path / "tmp"
+    monkeypatch.setattr(download, "TMP_DIR", tmp_dir)
+
+    def fake_download(repo_id, filename, local_dir):
+        got = Path(local_dir) / filename
+        got.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(got, "w") as z:
+            z.writestr("data.pkl", b"\0" * 6_000_000)
+        return str(got)
+
+    monkeypatch.setitem(sys.modules, "huggingface_hub",
+                        SimpleNamespace(hf_hub_download=fake_download))
+
+    assert download.process_model(spec, force=False, retries=1) == "downloaded"
+    assert mc.validate_model_file(spec)[0]
+    assert not (tmp_dir / "hf").exists()
