@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/pose/*.pt
+models/shuttle/*
+!models/pose/.gitkeep
+!models/shuttle/.gitkeep
+models/.tmp/
+outputs/*
+!outputs/.gitkeep
+*.mp4
+*.avi
+*.mov
