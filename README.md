@@ -125,6 +125,11 @@ Also verified on Windows: real YOLOv8n-Pose inference with local weights (17 key
 
 Use **Advanced tracking (real footage)** in the sidebar to raise the minimum blob area or lower the maximum elongation if players/court lines are detected, and to widen the association gate or allow more missed frames if the shuttle is lost. These map to `DetectorParams` in `src/shuttle_detector.py` and `TrackerParams` in `src/shuttle_tracker.py`; a tripod and a plain background still matter most.
 
+## Documentation
+
+- [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — common setup/runtime issues and fixes.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, tests, and PR notes.
+
 ## Future work
 
 MediaPipe alternative, trained shuttle detector, camera-motion compensation, radar validation, 3-D.
