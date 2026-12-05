@@ -156,7 +156,9 @@ Use **Advanced tracking (real footage)** in the sidebar to raise the minimum blo
 
 ## License
 
-This repository does not currently include a standalone `LICENSE` file. Pose weights are downloaded from Ultralytics releases (AGPL-3.0); review [Ultralytics' license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) before distributing or hosting a modified service.
+This project is licensed under the **GNU AGPL-3.0** — see [LICENSE](LICENSE).
+
+AGPL is used because the default pose runtime depends on Ultralytics YOLOv8 (AGPL-3.0). If you distribute or host a modified version as a network service, review the AGPL obligations and [Ultralytics' license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE).
 
 ## Future work
 
