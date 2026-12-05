@@ -154,6 +154,10 @@ Use **Advanced tracking (real footage)** in the sidebar to raise the minimum blo
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — common setup/runtime issues and fixes.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — dev setup, tests, and PR notes.
 
+## License
+
+This repository does not currently include a standalone `LICENSE` file. Pose weights are downloaded from Ultralytics releases (AGPL-3.0); review [Ultralytics' license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) before distributing or hosting a modified service.
+
 ## Future work
 
 MediaPipe alternative, trained shuttle detector, camera-motion compensation, radar validation, 3-D.
