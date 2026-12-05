@@ -22,7 +22,7 @@ Local computer-vision tool that estimates badminton shuttlecock speed after a sm
   </a>
 </p>
 
-**Quick links:** [Repository](https://github.com/Manas-Dikshit/smash-impact-analyzer) · [Report an issue](https://github.com/Manas-Dikshit/smash-impact-analyzer/issues) · [Models & license](#models) · [How it works](#how-it-works)
+**Quick links:** [Repository](https://github.com/Manas-Dikshit/smash-impact-analyzer) · [Report an issue](https://github.com/Manas-Dikshit/smash-impact-analyzer/issues) · [Models & license](#models) · [How it works](#how-it-works) · [Troubleshooting](TROUBLESHOOTING.md) · [Contributing](CONTRIBUTING.md)
 
 ## Screenshots
 
