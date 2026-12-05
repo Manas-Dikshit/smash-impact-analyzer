@@ -73,6 +73,30 @@ flowchart LR
 | Model download | requests, huggingface_hub |
 | Tests | pytest |
 
+## Project structure
+
+```text
+app.py                 # Streamlit UI
+download.py            # one-time model downloader
+models_config.py       # model registry/validation
+src/
+  pipeline.py          # end-to-end orchestration
+  video_processor.py   # video metadata/frame reading
+  shuttle_detector.py  # motion candidate detection
+  shuttle_tracker.py   # Kalman tracklets + chaining
+  impact_detector.py   # impact frame estimate
+  physics_engine.py    # speed/trajectory math
+  pose_analyzer.py     # YOLOv8 pose inference/features
+  court_calibration.py # pixel-to-meter calibration
+  performance_analyzer.py
+  visualizer.py        # overlays/plots
+  report_generator.py  # CSV/JSON export
+tests/                 # automated pytest suite
+assets/                # README screenshots
+models/                # downloaded weights (local only)
+outputs/               # generated reports/renders
+```
+
 ## Install (Windows PowerShell)
 
 ```powershell
